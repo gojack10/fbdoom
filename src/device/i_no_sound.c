@@ -34,6 +34,11 @@ void I_SetChannels()
 
 }
 
+void I_SetSfxVolume(int volume)
+{
+    (void)volume;
+}
+
 // Get raw data lump index for sound descriptor.
 int I_GetSfxLumpNum (sfxinfo_t* sfxinfo )
 {

@@ -1,9 +1,12 @@
-# Paths
-SDL2_PREFIX = /opt/homebrew/Cellar/sdl2/2.32.10
-SDL2_TTF_PREFIX = /opt/homebrew/Cellar/sdl2_ttf/2.24.0
-NDK_CC = /opt/homebrew/Caskroom/android-ndk/29/AndroidNDK14206865.app/Contents/NDK/toolchains/llvm/prebuilt/darwin-x86_64/bin/armv7a-linux-androideabi21-clang
-NDK_CCXX = /opt/homebrew/Caskroom/android-ndk/29/AndroidNDK14206865.app/Contents/NDK/toolchains/llvm/prebuilt/darwin-x86_64/bin/armv7a-linux-androideabi21-clang++
-NDK_STLPORT = /opt/homebrew/Caskroom/android-ndk/29/AndroidNDK14206865.app/Contents/NDK/sources/cxx-stl/system
+# Dependencies supplied by the build environment (Home Manager on macOS).
+PKG_CONFIG ?= pkg-config
+SDL_CFLAGS = $(shell $(PKG_CONFIG) --cflags sdl2 SDL2_ttf)
+SDL_LIBS = $(shell $(PKG_CONFIG) --libs sdl2 SDL2_ttf)
+NDK_TOOLCHAIN = $(firstword $(wildcard $(ANDROID_NDK_HOME)/toolchains/llvm/prebuilt/*))
+NDK_CC = $(NDK_TOOLCHAIN)/bin/armv7a-linux-androideabi21-clang
+NDK_CCXX = $(NDK_TOOLCHAIN)/bin/armv7a-linux-androideabi21-clang++
+NDK_STLPORT = $(ANDROID_NDK_HOME)/sources/cxx-stl/system
+NDK_LIBDIR = $(NDK_TOOLCHAIN)/sysroot/usr/lib/arm-linux-androideabi
 
 # Source files
 SOURCES = $(patsubst src/%, %, $(wildcard src/*.c))
@@ -114,9 +117,7 @@ mac:
 	@rm -f build/*.o build/device/*.o $$(find build/fluidsynth -name "*.o")
 	@mkdir -p build/device
 	@$(CC) -c src/device/main.c -I src $(CCFLAGS) -g -o build/device/main.o
-	@$(CC) -c src/device/i_sdl_video.c -I src $(CCFLAGS) \
-		-I$(SDL2_PREFIX)/include -I$(SDL2_PREFIX)/include/SDL2 \
-		-I$(SDL2_TTF_PREFIX)/include -I$(SDL2_TTF_PREFIX)/include/SDL2 \
+	@$(CC) -c src/device/i_sdl_video.c -I src $(CCFLAGS) $(SDL_CFLAGS) \
 		-g -o build/device/i_sdl_video.o
 	@$(CC) -c src/device/i_no_sound.c -I src $(CCFLAGS) -g -o build/device/i_no_sound.o
 	@$(CC) -c src/device/i_no_music.c -I src $(CCFLAGS) -g -o build/device/i_no_music.o
@@ -128,9 +129,8 @@ mac:
 	$(compile_fluid_mac)
 	@echo "Linking..."
 	@$(CC) $(CCFLAGS) \
-		-L$(SDL2_PREFIX)/lib -L$(SDL2_TTF_PREFIX)/lib \
-		-lSDL2 -lSDL2_ttf -framework Cocoa -lm \
-		-o doom_mac build/*.o build/device/*.o $$(find build/fluidsynth -name "*.o") -lc++
+		-o doom_mac build/*.o build/device/*.o $$(find build/fluidsynth -name "*.o") \
+		$(SDL_LIBS) -framework Cocoa -lm -lc++
 
 .PHONY: android
 android:
@@ -150,7 +150,7 @@ android:
 	done
 	$(compile_fluid_android)
 	@echo "Linking..."
-	@$(NDK_CCXX) --target=armv7a-linux-androideabi21 -nostdlib++ $(CCFLAGS) -o doom build/c_compat.o build/*.o build/device/*.o $$(find build/fluidsynth -name "*.o") /opt/homebrew/Caskroom/android-ndk/29/AndroidNDK14206865.app/Contents/NDK/toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/lib/arm-linux-androideabi/libc++_static.a /opt/homebrew/Caskroom/android-ndk/29/AndroidNDK14206865.app/Contents/NDK/toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/lib/arm-linux-androideabi/libc++abi.a -ldl -lm -llog
+	@$(NDK_CCXX) --target=armv7a-linux-androideabi21 -nostdlib++ $(CCFLAGS) -o doom build/c_compat.o build/*.o build/device/*.o $$(find build/fluidsynth -name "*.o") $(NDK_LIBDIR)/libc++_static.a $(NDK_LIBDIR)/libc++abi.a -ldl -lm -llog
 	@ls -lh doom 2>&1 | tail -1
 
 .PHONY: sources
