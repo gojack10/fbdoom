@@ -40,3 +40,6 @@ tools/play_e1m2
 music/
 music.tar.gz
 *.pcm
+
+# Local SiftText derived index
+.sifttext/
