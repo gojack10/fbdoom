@@ -41,7 +41,7 @@ Counting the tokens used in the 43 Pi sessions (from the JSONL files Pi saved), 
 
 The local (Apple Silicon) versions of these models account for 87.3% of the turns and 82.0% of the tokens (1.151B, 82.13 hours). The open-weight-api models are another 17.6% (247M tokens, 2.87 hours, $1.68). And then there's gpt-5.5 (0.36%, 0.23 hours, $6.06).
 
-If we were to compare to the cheapest prices on OpenRouter for these models, the 1.151B local tokens would cost on the order of $179.25. (For example, `qwen/qwen3.6-27b` would be $0.50/$0.25/$2.00 per million input/cache-read/output tokens, for $167.56 in our case.) But of course, paying some frontier-model-api would be faster and probably cheaper than 82 hours of local-gpu-time.
+If we were to compare to the cheapest prices on OpenRouter for these models, the 1.151B local tokens would cost on the order of $179.25. For example, `qwen/qwen3.6-27b` would be $0.50/$0.25/$2.00 per million input/cache-read/output tokens, for $167.56 in our case. But of course, paying some frontier-model-api would be faster and probably cheaper than 82 hours of local-gpu-time.
 
 ### Which Models?
 
@@ -49,9 +49,9 @@ Most of the work (53.0% of tokens, 744M) was done by some combination of the ope
 
 ## What Happened
 
-After figuring out how to get the Fascinate over USB and into a state where I could flash it with ClockworkMod and then CyanogenMod, I needed to make ssh work. That required a few hacks (including one to work around a bug in CyanogenMod's init scripts) and then a script I could run to make ssh available again.
+After figuring out how to get the Fascinate over USB and into a state where I could flash it with ClockworkMod and then CyanogenMod, I needed to make ssh work. That required a few hacks, including one to work around a bug in CyanogenMod's init scripts, and then a script I could run to make ssh available again.
 
-Then it was just a matter of compiling fbdoom for the Android target (using `make android`) and for a Mac (using SDL2, `make mac` and `src/device/i_sdl_video.c`).
+Then it was just a matter of compiling fbdoom for the Android target (using `make android`) and for a Mac using SDL2 (`make mac`, `src/device/i_sdl_video.c`).
 
 Android uses `/dev/graphics/fb0` (not `/dev/fb0`) and the alpha channel of the `ARGB8888` pixels must be set to 0xFF, otherwise it looks solid blue. We also need to turn on power to the s3cfb's window, and stop `surfaceflinger` and run DOOM in the background, so we can disconnect ssh.
 
@@ -59,9 +59,9 @@ One problem on ARM is that `char` is unsigned, so when `ticcmd_t.forwardmove` ha
 
 Another problem is that the Fascinate's touchscreen only supports one touch at a time. Four attempts to work around this in software failed, so we instead map FIRE to the VOLUMEDOWN key and use a virtual joystick along with some other on-screen buttons.
 
-Getting audio to work involved trying (and failing) to talk directly to the sound hardware, then using `libtinyalsa` (and discovering via strace that it couldn't), then trying OpenSL, then Java/AudioTrack, before finally finding a way to use C++/AudioTrack.
+Getting audio to work involved trying (and failing) to talk directly to the sound hardware, then using `libtinyalsa`, discovering via strace that it couldn't, then trying OpenSL, then Java/AudioTrack, before finally finding a way to use C++/AudioTrack.
 
-Finally, although we can run FluidSynth and a SC-55 soundfont on the Fascinate (after finding that it won't run at `-O2` and won't use linear interpolation), it takes about 17ms of the 1GHz single core to generate 11.6ms of audio. So instead we pre-generate the audio at 44.1kHz mono 16-bit samples, using 128 voices of polyphony. (The resulting `.pcm` files are not included in the repo, because they are quite large.)
+Finally, although we can run FluidSynth and a SC-55 soundfont on the Fascinate, after finding that it won't run at `-O2` and won't use linear interpolation, it takes about 17ms of the 1GHz single core to generate 11.6ms of audio. So instead we pre-generate the audio at 44.1kHz mono 16-bit samples, using 128 voices of polyphony. The resulting `.pcm` files are not included in the repo, because they are quite large.
 
 ## SiftText Nodes
 
